@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coin Clicker - Food Boxes | v0.0.0</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="logo">
+      <span class="logo-coin">🪙</span>
+      <div>
+        <h1>Coin Clicker <span class="muted">- Food Boxes</span></h1>
+        <p>Click the coin. Open boxes. Collect them all.</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="version">v0.0.0</span>
+      <button id="resetBtn" class="ghost-btn">Reset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Stats -->
+    <section class="stats-bar">
+      <div class="stat">
+        <span class="stat-label">💰 Money</span>
+        <strong id="moneyDisplay">$0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">👆 Clicks</span>
+        <strong id="clicksDisplay">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">📦 Boxes Opened</span>
+        <strong id="boxesDisplay">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">🏆 Best Pull</span>
+        <strong id="bestDisplay">—</strong>
+      </div>
+    </section>
+
+    <!-- Coin -->
+    <section class="coin-section">
+      <div class="coin-wrap">
+        <button id="coinBtn" class="coin" aria-label="Click coin to earn money">
+          <span class="coin-inner">$</span>
+          <span class="coin-shine"></span>
+        </button>
+        <div id="floatLayer" class="float-layer"></div>
+      </div>
+      <h2>Tap the coin to earn!</h2>
+      <p class="hint">Each click = <b>+$1</b> &nbsp;•&nbsp; Save up and open a box below</p>
+      <div class="combo">
+        <span id="comboText">Keep clicking!</span>
+      </div>
+    </section>
+
+    <!-- Boxes -->
+    <section>
+      <div class="section-head">
+        <h2>📦 Food Boxes</h2>
+        <p>The more expensive, the more luck!</p>
+      </div>
+
+      <div class="boxes">
+        <article class="box-card snack">
+          <div class="box-emoji">📦</div>
+          <span class="box-tag">STARTER</span>
+          <h3>Snack Box</h3>
+          <p class="box-desc">Cheap and cheerful. Great to start.</p>
+          <div class="odds">
+            <span><i class="dot common"></i>70% Common</span>
+            <span><i class="dot rare"></i>22% Rare</span>
+            <span><i class="dot epic"></i>7% Epic</span>
+            <span><i class="dot legendary"></i>1% Legendary</span>
+          </div>
+          <button class="buy-btn" data-box="snack">Open for $25</button>
+        </article>
+
+        <article class="box-card feast">
+          <div class="box-emoji">🎁</div>
+          <span class="box-tag">POPULAR</span>
+          <h3>Feast Box</h3>
+          <p class="box-desc">Better luck inside. Real chance at Legendary.</p>
+          <div class="odds">
+            <span><i class="dot common"></i>45% Common</span>
+            <span><i class="dot rare"></i>32% Rare</span>
+            <span><i class="dot epic"></i>16% Epic</span>
+            <span><i class="dot legendary"></i>6% Legendary</span>
+            <span><i class="dot mythic"></i>1% Mythic</span>
+          </div>
+          <button class="buy-btn" data-box="feast">Open for $100</button>
+        </article>
+
+        <article class="box-card royal">
+          <div class="box-emoji">👑</div>
+          <span class="box-tag">BEST LUCK 👑</span>
+          <h3>Royal Box</h3>
+          <p class="box-desc">The most expensive, the most luck!</p>
+          <div class="odds">
+            <span><i class="dot common"></i>15% Common</span>
+            <span><i class="dot rare"></i>30% Rare</span>
+            <span><i class="dot epic"></i>30% Epic</span>
+            <span><i class="dot legendary"></i>18% Legendary</span>
+            <span><i class="dot mythic"></i>7% Mythic</span>
+          </div>
+          <button class="buy-btn gold" data-box="royal">Open for $300</button>
+        </article>
+      </div>
+      <p id="shopMessage" class="shop-message"></p>
+    </section>
+
+    <!-- Collection -->
+    <section class="collection-section">
+      <div class="section-head">
+        <div>
+          <h2>🍽️ Your Collection</h2>
+          <p id="collectionCount">0 / 24 foods unlocked</p>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="Common">Common</button>
+          <button class="filter-btn" data-filter="Rare">Rare</button>
+          <button class="filter-btn" data-filter="Epic">Epic</button>
+          <button class="filter-btn" data-filter="Legendary">Legendary</button>
+          <button class="filter-btn" data-filter="Mythic">Mythic</button>
+        </div>
+      </div>
+      <div class="progress">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
+      <div id="collectionGrid" class="collection-grid"></div>
+    </section>
+
+    <footer>
+      <p>Coin Clicker - Food Boxes • Update <b>v0.0.0</b> • Made for fun - collect them all!</p>
+    </footer>
+  </main>
+
+  <!-- Reveal Modal -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card" id="modalCard">
+      <button id="closeModal" class="close-btn">✕</button>
+      <p class="modal-label" id="modalBoxName">You opened a Snack Box!</p>
+      <div id="revealEmoji" class="reveal-emoji">🍎</div>
+      <span id="revealRarity" class="rarity-badge common">COMMON</span>
+      <h3 id="revealName">Apple</h3>
+      <p id="revealFlavor" class="flavor">Crunchy and fresh.</p>
+      <p id="revealBonus" class="bonus hidden"></p>
+      <div id="confetti" class="confetti hidden">✨ 🎉 ✨ 🎉 ✨</div>
+      <div class="modal-actions">
+        <button id="openAnotherBtn" class="primary-btn">Open Another</button>
+        <button id="keepBtn" class="secondary-btn">Keep & Close</button>
+      </div>
+      <p class="modal-hint">Tip: Duplicates give you a cash bonus!</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
