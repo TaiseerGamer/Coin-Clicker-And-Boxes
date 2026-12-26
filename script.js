@@ -1,4 +1,4 @@
-// Coin Clicker - Food Boxes | v0.0.2 | script.js
+// Coin Clicker - Food Boxes | v0.0.3 | script.js
 // Winter Event + Christmas Part 2 + Upgrades + Snowflake currency
 // Disclaimer: This event is for new features and gameplay content only, not for celebrating.
 
@@ -29,7 +29,7 @@ const FOODS = [
   { id: 'phoenix-steak', name: 'Phoenix Steak', emoji: '🔥🥩', rarity: 'Mythic', flavor: 'Reborn in fire. Ultra rare.' },
   { id: 'hot-chocolate', name: 'Hot Chocolate', emoji: '☕🍫', rarity: 'Rare', flavor: 'Warm winter hug in a mug.', winter: true },
   { id: 'snowman-cookie', name: 'Snowman Cookie', emoji: '⛄🍪', rarity: 'Epic', flavor: 'Too cute to eat, almost.', winter: true },
-  // v0.0.2 new foods
+  // v0.0.3 new foods
   { id: 'candy-cane', name: 'Candy Cane', emoji: '🍬', rarity: 'Common', flavor: 'Sweet minty stripes.', winter: true },
   { id: 'gingerbread', name: 'Gingerbread Man', emoji: '🍪', rarity: 'Rare', flavor: 'Spicy, sweet, and running fast.', winter: true },
   { id: 'snow-cake', name: 'Snow Cake', emoji: '❄️🎂', rarity: 'Epic', flavor: 'Soft like fresh snow.', winter: true },
@@ -71,7 +71,7 @@ let state = {
   fingerLevel: 0, autoLevel: 0, glovesLevel: 0, cocoaLevel: 0, scarfLevel: 0
 };
 
-const SAVE_KEY = 'coin-clicker-food-boxes-v0.0.2';
+const SAVE_KEY = 'coin-clicker-food-boxes-v0.0.3';
 
 const $ = id => document.getElementById(id);
 const moneyDisplay = $('moneyDisplay'), snowDisplay = $('snowDisplay'), clicksDisplay = $('clicksDisplay'), boxesDisplay = $('boxesDisplay'), bestDisplay = $('bestDisplay');
@@ -113,7 +113,7 @@ function save() {
 function load() {
   try {
     let raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) raw = localStorage.getItem('coin-clicker-food-boxes-v0.0.1') || localStorage.getItem('coin-clicker-food-boxes-v0.0.0');
+    if (!raw) raw = localStorage.getItem('coin-clicker-food-boxes-v0.0.2') || localStorage.getItem('coin-clicker-food-boxes-v0.0.1') || localStorage.getItem('coin-clicker-food-boxes-v0.0.0');
     if (raw) {
       const parsed = JSON.parse(raw);
       state = { ...state, ...parsed };
@@ -561,3 +561,52 @@ setInterval(() => { updateCountdowns(); }, 1000);
 setInterval(() => { updateUI(); }, 5000);
 createSnowfall();
 scheduleSnowflake();
+
+// ===== v0.0.3 small patch features =====
+(function(){
+  const toast=document.getElementById('toast'); let toastTimer;
+  function showToast(msg){ if(!toast) return; toast.textContent=msg; toast.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.add('hidden'),3400); }
+  window.showGameToast=showToast;
+  // Snow toggle
+  const snowBtn=document.getElementById('snowToggleBtn');
+  function applySnow(){ const off=localStorage.getItem('coin-clicker-snow-off')==='1'; document.body.classList.toggle('no-snow',off); if(snowBtn) snowBtn.textContent=off?'❄️ Snow: Off':'❄️ Snow: On'; }
+  if(snowBtn) snowBtn.addEventListener('click',()=>{ const off=localStorage.getItem('coin-clicker-snow-off')==='1'; localStorage.setItem('coin-clicker-snow-off',off?'0':'1'); applySnow(); });
+  applySnow();
+  // Export / Import save
+  const exp=document.getElementById('exportBtn'), imp=document.getElementById('importBtn');
+  if(exp) exp.addEventListener('click',async()=>{ save(); const code=btoa(unescape(encodeURIComponent(localStorage.getItem(SAVE_KEY)||'{}'))); try{await navigator.clipboard.writeText(code); showToast('📋 Save code copied. Keep it safe.');}catch(e){ prompt('Copy your save code:',code);} });
+  if(imp) imp.addEventListener('click',()=>{ const code=prompt('Paste your save code:'); if(!code) return; try{ const data=decodeURIComponent(escape(atob(code.trim()))); JSON.parse(data); localStorage.setItem(SAVE_KEY,data); showToast('✅ Save imported. Reloading...'); setTimeout(()=>location.reload(),700);}catch(e){ showToast('⚠️ That save code did not work.'); } });
+  // Collection search
+  const search=document.getElementById('collectionSearch');
+  function applySearch(){ if(!search) return; const q=search.value.trim().toLowerCase(); document.querySelectorAll('.food-card').forEach(card=>{ card.style.display=(!q||card.textContent.toLowerCase().includes(q))?'':'none'; }); }
+  if(search){ search.addEventListener('input',applySearch); new MutationObserver(applySearch).observe(document.getElementById('collectionGrid'),{childList:true}); }
+  // Keyboard shortcuts 1-5 and M
+  const order=['snack','feast','royal','winter','christmas'];
+  document.addEventListener('keydown',e=>{ if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return; if(['1','2','3','4','5'].includes(e.key) && modal.classList.contains('hidden')) openBox(order[Number(e.key)-1]); if(e.key.toLowerCase()==='m') document.getElementById('soundBtn').click(); });
+  // Goal tracker, afford glow, achievements
+  const goals=[
+    {test:()=>state.boxesOpened>=1,text:'Open your first box',prog:()=>state.boxesOpened+' / 1 boxes'},
+    {test:()=>state.owned.length>=5,text:'Unlock 5 foods',prog:()=>state.owned.length+' / 5 foods'},
+    {test:()=>state.clicks>=250,text:'Reach 250 clicks',prog:()=>state.clicks+' / 250 clicks'},
+    {test:()=>state.owned.length>=15,text:'Unlock 15 foods',prog:()=>state.owned.length+' / 15 foods'},
+    {test:()=>state.boxesOpened>=25,text:'Open 25 boxes',prog:()=>state.boxesOpened+' / 25 boxes'},
+    {test:()=>state.owned.length>=32,text:'Unlock all 32 foods',prog:()=>state.owned.length+' / 32 foods'}
+  ];
+  const achKey='coin-clicker-achievements-v0.0.3'; let seen=[]; try{seen=JSON.parse(localStorage.getItem(achKey)||'[]')}catch(e){}
+  const achievements=[
+    ['clicks100',()=>state.clicks>=100,'🏆 Achievement: 100 clicks'],
+    ['clicks1000',()=>state.clicks>=1000,'🏆 Achievement: 1,000 clicks'],
+    ['boxes10',()=>state.boxesOpened>=10,'🏆 Achievement: 10 boxes opened'],
+    ['boxes50',()=>state.boxesOpened>=50,'🏆 Achievement: 50 boxes opened'],
+    ['foods10',()=>state.owned.length>=10,'🏆 Achievement: 10 foods unlocked'],
+    ['foods32',()=>state.owned.length>=32,'👑 Achievement: Full collection, all 32 foods']
+  ];
+  function tick(){
+    document.querySelectorAll('.buy-btn[data-box]').forEach(b=>b.classList.toggle('can-afford',!b.disabled));
+    const g=goals.find(x=>!x.test()); const gt=document.getElementById('goalText'), gp=document.getElementById('goalProgress');
+    if(gt) gt.textContent=g?g.text:'All goals complete. You are a Food Box master.';
+    if(gp) gp.textContent=g?'('+g.prog()+')':'👑';
+    achievements.forEach(([id,test,msg])=>{ if(test()&&!seen.includes(id)){ seen.push(id); localStorage.setItem(achKey,JSON.stringify(seen)); showToast(msg); } });
+  }
+  setInterval(tick,800); tick();
+})();
